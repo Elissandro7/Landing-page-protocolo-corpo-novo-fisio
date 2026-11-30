@@ -8,6 +8,7 @@ Para criar ou editar páginas, use o agente `criador-de-sites` (`.claude/agents/
 
 - `index.html`: a página inteira (HTML, CSS e JS no mesmo arquivo).
 - `img/`: fotos do site, com caminho relativo.
+- `videos/aulas/`: trechos de 2 s das aulas (seção `#aulas`, "Veja como são as aulas por dentro"), 960x540 sem som; capas em `img/aula-*.webp`. Os originais vieram em 4K HDR (HLG) do iPhone.
 - `videos/`: depoimentos em MP4 (H.264 720x1280, ~5–10 MB cada); a capa de cada um fica em `img/capa-*.webp`.
 - `.htaccess`: cache, compressão e bloqueio de arquivos internos.
 - `robots.txt`: libera indexação.
