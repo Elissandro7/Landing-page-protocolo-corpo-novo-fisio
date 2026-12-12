@@ -16,9 +16,9 @@ Para criar ou editar páginas, use o agente `criador-de-sites` (`.claude/agents/
 
 ## Oferta e pacotes
 
-- Bronze R$ 37,99 (checkout https://pay.cakto.com.br/qizdgpz_1292828): módulo Emagrecimento, Ganho de Massa e Alta Performance (iniciante, intermediário, avançado).
-- Prata R$ 73,90 (checkout https://pay.cakto.com.br/39aj2ok_1292829): tudo do Bronze + Método Barriga Negativa (LPF).
-- Ouro R$ 97,90 no lançamento (normal R$ 149,90): tudo do Prata + módulo Alívio de Dores + bônus Comunidade exclusiva. É o pacote que a página empurra.
+- Bronze R$ 49,90, ancoragem "De R$ 137,99" (checkout https://pay.cakto.com.br/qizdgpz_1292828): módulo Emagrecimento, Ganho de Massa e Alta Performance (iniciante, intermediário, avançado).
+- Prata R$ 73,90, ancoragem "De R$ 237,89" (checkout https://pay.cakto.com.br/39aj2ok_1292829): tudo do Bronze + Método Barriga Negativa (LPF).
+- Ouro R$ 97,90 no lançamento, ancoragem "De R$ 567,78" (soma dos valores de referência; economia de R$ 469,88): tudo do Prata + módulo Alívio de Dores + bônus Comunidade exclusiva. É o pacote que a página empurra.
 
 ## Dados da empresa
 
