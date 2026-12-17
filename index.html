@@ -11,6 +11,27 @@
 <meta property="og:description" content="Alivie suas dores, perca gordura e ganhe massa em casa, guiado por um fisioterapeuta.">
 <!-- og:image: coloque aqui a URL de uma imagem 1200x630 para a prévia no WhatsApp/Instagram
 <meta property="og:image" content="https://SEU-SITE/capa.jpg"> -->
+<script>
+/* ===== META PIXEL (Facebook / Instagram Ads) =====
+   Cole aqui só os números do Pixel ID (Gerenciador de Eventos da Meta), ex.: var META_PIXEL_ID = '123456789012345';
+   Vazio = pixel desligado: nada é carregado do Facebook e os eventos da página são ignorados sem erro. */
+var META_PIXEL_ID = '';
+
+(function(){
+  var id=String(META_PIXEL_ID||'').replace(/\D/g,'');
+  if(!id){ window.fbq=window.fbq||function(){}; return; }
+  /* código base oficial do Meta Pixel */
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',id);
+  fbq('track','PageView');
+})();
+</script>
+<!-- Meta Pixel sem JavaScript (opcional): depois de preencher o META_PIXEL_ID, troque SEU_PIXEL_ID pelos mesmos números e tire este bloco do comentário.
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=SEU_PIXEL_ID&ev=PageView&noscript=1"></noscript> -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -479,6 +500,9 @@ td.g.hl,th.g.hl{background:#F6E7B8}
   1) Links de checkout: os três pacotes usam a Cakto (procure por pay.cakto.com.br).
   2) Imagens: as fotos do Leonardo estão em img/leonardo-hero.webp (topo) e img/leonardo-perfil.webp (seção "Por que funciona").
   3) CNPJ e e-mail de contato: rodapé.
+  4) Meta Pixel: cole o Pixel ID em META_PIXEL_ID, no <head>. A página dispara PageView, ViewContent (planos na tela),
+     AddToCart (clique no checkout), Contact (WhatsApp) e QuizResultado. InitiateCheckout e Purchase vêm da Cakto.
+     UTMs, fbclid, src e sck da URL do anúncio são repassados automaticamente aos links da Cakto.
 -->
 
 <div class="timer" id="timer">
@@ -1164,6 +1188,44 @@ var FIM_OFERTA = "2026-12-30T23:59:59-03:00";
     new IntersectionObserver(function(es){ st.classList.toggle('hide',es[0].isIntersecting); },{threshold:.05}).observe(pl);
   }
 
+  /* repasse de UTMs: os parâmetros do anúncio vão junto para o checkout da Cakto (atribuição da venda à campanha/criativo).
+     Roda antes do quiz, que copia os links dos planos. */
+  var UTM_KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','src','sck'], utm={};
+  try{
+    var qs=new URLSearchParams(location.search);
+    UTM_KEYS.forEach(function(k){ var v=qs.get(k); if(v) utm[k]=v; });
+    if(Object.keys(utm).length) sessionStorage.setItem('pcn_utm',JSON.stringify(utm));
+    else utm=JSON.parse(sessionStorage.getItem('pcn_utm')||'{}')||{};
+  }catch(err){}
+  function comUtm(h){
+    if(!/^https:\/\/pay\.cakto\.com\.br\//.test(h) || !Object.keys(utm).length) return h;
+    var i=h.indexOf('#'), hash=i<0?'':h.slice(i); if(i>=0) h=h.slice(0,i);
+    var tem=new URLSearchParams(h.split('?')[1]||''), add=[];
+    for(var k in utm){ if(!tem.has(k)) add.push(k+'='+encodeURIComponent(utm[k])); }
+    if(add.length) h+=(h.indexOf('?')<0?'?':(/[?&]$/.test(h)?'':'&'))+add.join('&');
+    return h+hash;
+  }
+  $$('a[href^="https://pay.cakto.com.br/"]').forEach(function(a){ a.setAttribute('href',comUtm(a.getAttribute('href'))); });
+
+  /* Meta Pixel: pacotes por código do checkout (AddToCart). InitiateCheckout e Purchase são disparados pela Cakto: não duplicar aqui. */
+  var CHECKOUTS={
+    '4qeu6do_1283008':{n:'Pacote Ouro',v:97.90},
+    '39aj2ok_1292829':{n:'Pacote Prata',v:73.90},
+    'qizdgpz_1292828':{n:'Pacote Bronze',v:49.90}
+  };
+  /* ViewContent: uma vez, quando os planos entram na tela */
+  var vcOk=false;
+  function viewContent(){ if(vcOk) return; vcOk=true; fbq('track','ViewContent',{content_name:'Protocolo Corpo Novo',content_category:'curso online',value:97.90,currency:'BRL'}); }
+  if(pl){
+    if('IntersectionObserver' in window){
+      var vco=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ viewContent(); vco.disconnect(); } },{threshold:.15});
+      vco.observe(pl);
+    }else{
+      var onVc=function(){ if(pl.getBoundingClientRect().top<innerHeight*.85){ viewContent(); removeEventListener('scroll',onVc); } };
+      addEventListener('scroll',onVc,{passive:true}); onVc();
+    }
+  }
+
   /* quiz */
   var PK={
     bronze:{tag:'Ideal para começar',t:'Pacote Bronze',p:'R$ 49,90',h:$('[data-cta="bronze"]').getAttribute('href'),x:'Treinos em casa em 3 níveis, guiados pelo Leonardo.'},
@@ -1184,6 +1246,7 @@ var FIM_OFERTA = "2026-12-30T23:59:59-03:00";
     $$('.plan').forEach(function(p){p.classList.remove('pick')});
     var pc=k==='ouro'?$('.plan.gold'):$$('.plan')[k==='bronze'?0:1]; if(pc) pc.classList.add('pick');
     (window.dataLayer=window.dataLayer||[]).push({event:'quiz_result',pacote:k});
+    fbq('trackCustom','QuizResultado',{pacote:k});
   }
   $$('[data-q="1"] .qopt').forEach(function(b){b.onclick=function(){ans.o=b.dataset.v;show(2)}});
   $$('[data-q="2"] .qopt').forEach(function(b){b.onclick=function(){ans.d=b.dataset.v;result()}});
@@ -1191,10 +1254,19 @@ var FIM_OFERTA = "2026-12-30T23:59:59-03:00";
   $('#qreset').onclick=function(){ans={};$$('.plan.pick').forEach(function(p){p.classList.remove('pick')});show(1)};
   show(1);
 
-  /* rastreamento de cliques nos botões (dataLayer: Google Tag Manager / Meta Pixel via GTM) */
+  /* rastreamento de cliques: dataLayer (Google Tag Manager) + Meta Pixel (AddToCart no checkout, Contact no WhatsApp) */
   document.addEventListener('click',function(e){
-    var a=e.target.closest('[data-cta]'); if(!a) return;
-    (window.dataLayer=window.dataLayer||[]).push({event:'cta_click',cta:a.dataset.cta});
+    var c=e.target.closest('[data-cta]');
+    if(c) (window.dataLayer=window.dataLayer||[]).push({event:'cta_click',cta:c.dataset.cta});
+    var a=e.target.closest('a[href]'); if(!a) return;
+    var h=a.getAttribute('href');
+    if(/^https:\/\/pay\.cakto\.com\.br\//.test(h)){
+      h=comUtm(h); a.setAttribute('href',h); /* garante as UTMs mesmo em links trocados depois (ex.: quiz) */
+      var m=h.match(/pay\.cakto\.com\.br\/([^/?#]+)/), p=m && CHECKOUTS[m[1]];
+      if(p) fbq('track','AddToCart',{content_name:p.n,value:p.v,currency:'BRL',content_ids:[m[1]],content_type:'product'});
+    }else if(/^https:\/\/wa\.me\//.test(h)){
+      fbq('track','Contact');
+    }
   });
 
   /* oferta encerrada: ajusta textos que citam o preço de lançamento */

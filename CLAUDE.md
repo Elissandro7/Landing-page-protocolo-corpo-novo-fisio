@@ -31,3 +31,12 @@ Para criar ou editar páginas, use o agente `criador-de-sites` (`.claude/agents/
 - Checkout do Ouro na Cakto: https://pay.cakto.com.br/4qeu6do_1283008 (12x de R$ 10,20 ou R$ 97,90 à vista).
 - Antes/depois: 4 pares em `img/antes-N.webp` e `img/depois-N.webp`, sem nomes (12, 52, 78 e 30 semanas). Os vídeos de depoimento (Cladis, Marcilene, Elias) já estão no site. As fotos do Leonardo já estão em `img/leonardo-hero.webp` e `img/leonardo-perfil.webp`.
 - Data de fim da oferta: `FIM_OFERTA` no script do final do `index.html`.
+
+## Rastreamento
+
+- Meta Pixel: o ID fica em `var META_PIXEL_ID = '';` no `<head>` do `index.html` (só os números, do Gerenciador de Eventos da Meta). Vazio = nada carrega. Pixel ID ainda não informado.
+- Eventos da página: `PageView` (ao abrir), `ViewContent` (uma vez, quando `#planos` aparece; valor 97,90 BRL), `AddToCart` (clique em qualquer link `pay.cakto.com.br`, com pacote, valor e código do checkout), `Contact` (clique no WhatsApp) e `QuizResultado` (personalizado, com `pacote`). Os pushes `cta_click` e `quiz_result` no `dataLayer` continuam.
+- `InitiateCheckout` e `Purchase` vêm da Cakto: não dispare na landing (duplicaria os dados). Para isso o mesmo pixel precisa estar cadastrado em cada produto na Cakto (Ouro, Prata e Bronze).
+- UTMs: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`, `src` e `sck` da URL são repassados aos links da Cakto (e guardados em `sessionStorage`), para a venda ser atribuída ao anúncio.
+- Padrão de UTM nos anúncios da Meta (parâmetros de URL), no formato que o relatório da Cakto lê (campanha → conjunto → anúncio como `nome|id`, posicionamento em `utm_term`):
+  `utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}`
