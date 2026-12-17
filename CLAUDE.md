@@ -34,7 +34,7 @@ Para criar ou editar páginas, use o agente `criador-de-sites` (`.claude/agents/
 
 ## Rastreamento
 
-- Meta Pixel: o ID fica em `var META_PIXEL_ID = '';` no `<head>` do `index.html` (só os números, do Gerenciador de Eventos da Meta). Vazio = nada carrega. Pixel ID ainda não informado.
+- Meta Pixel: o ID fica em `var META_PIXEL_ID = '';` no `<head>` do `index.html` (só os números, do Gerenciador de Eventos da Meta). Vazio = nada carrega. Pixel ID: 789057449343307.
 - Eventos da página: `PageView` (ao abrir), `ViewContent` (uma vez, quando `#planos` aparece; valor 97,90 BRL), `AddToCart` (clique em qualquer link `pay.cakto.com.br`, com pacote, valor e código do checkout), `Contact` (clique no WhatsApp) e `QuizResultado` (personalizado, com `pacote`). Os pushes `cta_click` e `quiz_result` no `dataLayer` continuam.
 - `InitiateCheckout` e `Purchase` vêm da Cakto: não dispare na landing (duplicaria os dados). Para isso o mesmo pixel precisa estar cadastrado em cada produto na Cakto (Ouro, Prata e Bronze).
 - UTMs: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`, `src` e `sck` da URL são repassados aos links da Cakto (e guardados em `sessionStorage`), para a venda ser atribuída ao anúncio.
